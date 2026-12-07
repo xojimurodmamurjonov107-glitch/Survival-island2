@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06222b">
+<title>Castaway — Survival Island</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+<div id="fx-vignette"></div>
+<div id="fx-under"></div>
+<div id="fx-damage"></div>
+<div id="fx-flash"></div>
+<div id="fx-fade"></div>
+
+<!-- ============ LOADING ============ -->
+<div id="loading" class="screen">
+  <div class="load-card">
+    <div class="logo">CASTAWAY</div>
+    <div class="sub">SURVIVAL ISLAND</div>
+    <p id="loading-text">Preparing the island…</p>
+    <div class="bar"><div id="loading-bar"></div></div>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="stats">
+    <div class="stat" data-s="health"><span class="ico">❤️</span><div class="track"><div class="fill"></div></div><span class="val">100</span></div>
+    <div class="stat" data-s="hunger"><span class="ico">🍖</span><div class="track"><div class="fill"></div></div><span class="val">100</span></div>
+    <div class="stat" data-s="thirst"><span class="ico">💧</span><div class="track"><div class="fill"></div></div><span class="val">100</span></div>
+    <div class="stat" data-s="stamina"><span class="ico">⚡</span><div class="track"><div class="fill"></div></div><span class="val">100</span></div>
+  </div>
+
+  <div id="topright">
+    <div id="clock">
+      <span id="clock-time">07:00</span>
+      <span id="clock-day">Day 1</span>
+      <span id="clock-weather">☀️ Clear</span>
+    </div>
+    <div id="hud-btns">
+      <button id="btn-inv" title="Inventory (I / Tab)">🎒</button>
+      <button id="btn-craft" title="Crafting (C)">🛠️</button>
+      <button id="btn-pause" title="Pause (Esc)">⏸</button>
+    </div>
+  </div>
+
+  <div id="notes"></div>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="fish-hint"></div>
+  <div id="build-hint"></div>
+  <div id="hotbar"></div>
+  <div id="fps"></div>
+  <div id="controls-hint">WASD move · Shift sprint · Space jump · LMB use/attack · E interact · I inventory · C craft · V camera</div>
+</div>
+
+<!-- ============ MOBILE CONTROLS ============ -->
+<div id="mobile" class="hidden">
+  <div id="joy"><div id="joy-knob"></div></div>
+  <div id="mbtns">
+    <button id="mb-act" class="mb big">⚔️</button>
+    <button id="mb-use" class="mb">✋</button>
+    <button id="mb-jump" class="mb">⤴</button>
+    <button id="mb-sprint" class="mb">💨</button>
+    <button id="mb-up" class="mb ctx hidden">⬆</button>
+    <button id="mb-dis" class="mb ctx hidden">🗑</button>
+    <button id="mb-rot" class="mb ctx hidden">⟳</button>
+    <button id="mb-view" class="mb">👁</button>
+  </div>
+</div>
+
+<!-- ============ MAIN MENU ============ -->
+<div id="menu-main" class="screen hidden">
+  <div class="menu-card">
+    <div class="logo big">CASTAWAY</div>
+    <div class="sub">SURVIVAL ISLAND</div>
+    <p class="tag">Your ship is gone. The island is wild. Gather, craft, build, hunt — and survive.</p>
+    <button id="m-continue" class="btn primary">▶ Continue</button>
+    <button id="m-new" class="btn">✦ New Game</button>
+    <button id="m-help" class="btn">📖 How to Play</button>
+    <button id="m-settings" class="btn">⚙ Settings</button>
+    <button id="m-wipe" class="btn danger small">Delete Save</button>
+  </div>
+</div>
+
+<!-- ============ PAUSE MENU ============ -->
+<div id="menu-pause" class="screen hidden">
+  <div class="menu-card">
+    <h2>Paused</h2>
+    <button id="p-resume" class="btn primary">▶ Resume</button>
+    <button id="p-inv" class="btn">🎒 Inventory</button>
+    <button id="p-craft" class="btn">🛠️ Crafting</button>
+    <button id="p-save" class="btn">💾 Save Game</button>
+    <button id="p-help" class="btn">📖 Controls &amp; Tips</button>
+    <button id="p-settings" class="btn">⚙ Settings</button>
+    <button id="p-main" class="btn danger">⌂ Save &amp; Quit to Menu</button>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="menu-settings" class="screen hidden">
+  <div class="menu-card wide">
+    <h2>Settings</h2>
+    <div class="row"><label for="s-master">Master volume</label><input type="range" id="s-master" min="0" max="1" step="0.05"><output id="o-master"></output></div>
+    <div class="row"><label for="s-ambient">Ambient (ocean, jungle, rain)</label><input type="range" id="s-ambient" min="0" max="1" step="0.05"><output id="o-ambient"></output></div>
+    <div class="row"><label for="s-sfx">Effects volume</label><input type="range" id="s-sfx" min="0" max="1" step="0.05"><output id="o-sfx"></output></div>
+    <div class="row"><label for="s-sens">Look sensitivity</label><input type="range" id="s-sens" min="0.3" max="2.5" step="0.1"><output id="o-sens"></output></div>
+    <div class="row"><label for="s-fov">Field of view</label><input type="range" id="s-fov" min="55" max="100" step="1"><output id="o-fov"></output></div>
+    <div class="row"><label for="s-quality">Graphics quality</label>
+      <select id="s-quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (best performance)</option></select><output></output></div>
+    <div class="row"><label for="s-shadows">Shadows</label><input type="checkbox" id="s-shadows"><output></output></div>
+    <div class="row"><label for="s-invert">Invert Y look</label><input type="checkbox" id="s-invert"><output></output></div>
+    <div class="row"><label for="s-fps">Show FPS</label><input type="checkbox" id="s-fps"><output></output></div>
+    <div class="row"><label for="s-touch">Touch controls</label>
+      <select id="s-touch"><option value="auto">Auto-detect</option><option value="on">Always on</option><option value="off">Off</option></select><output></output></div>
+    <div class="btn-row">
+      <button id="s-reset" class="btn small">Reset to defaults</button>
+      <button id="s-back" class="btn primary small">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HELP ============ -->
+<div id="menu-help" class="screen hidden">
+  <div class="menu-card wide">
+    <h2>How to Survive</h2>
+    <div class="help-grid">
+      <div>
+        <h3>Controls</h3>
+        <ul>
+          <li><kbd>W A S D</kbd> / arrows — move</li>
+          <li><kbd>Shift</kbd> — sprint · <kbd>Space</kbd> — jump</li>
+          <li><kbd>Mouse</kbd> — look (click the game to capture the mouse)</li>
+          <li><kbd>LMB</kbd> — use equipped item / attack / chop / cast</li>
+          <li><kbd>E</kbd> — interact (pick, drink, open, cook, sleep)</li>
+          <li><kbd>U</kbd> — upgrade structure · <kbd>F</kbd> — dismantle</li>
+          <li><kbd>1</kbd>–<kbd>6</kbd> / wheel — hotbar · <kbd>R</kbd> — rotate blueprint</li>
+          <li><kbd>I</kbd> inventory · <kbd>C</kbd> crafting · <kbd>V</kbd> camera · <kbd>Esc</kbd> pause</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Survival tips</h3>
+        <ul>
+          <li>Pick up <b>sticks</b>, <b>stones</b> and <b>fronds</b> from the ground; shake <b>palms</b> for coconuts; pull <b>vines</b> from jungle trees.</li>
+          <li>Craft a <b>Stone Axe</b> first, then chop trees for wood.</li>
+          <li>Rivers are fresh. The sea is salt — don't drink it! Fill a <b>Flask</b> at a river.</li>
+          <li>Raw meat and fish make you sick. Cook them on a <b>lit campfire</b>.</li>
+          <li>Jaguars hunt, crocodiles lurk in rivers, sharks patrol deep water. Fire keeps big cats away.</li>
+          <li>Sleep in a <b>Shelter</b> at night to skip to dawn and save your game.</li>
+          <li>Upgrade walls, floors and shelters to stronger materials.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="btn-row"><button id="h-back" class="btn primary small">← Back</button></div>
+  </div>
+</div>
+
+<!-- ============ INVENTORY ============ -->
+<div id="panel-inv" class="screen hidden">
+  <div class="panel">
+    <div class="panel-head"><h2>🎒 Inventory</h2><button class="x" data-close="1">✕</button></div>
+    <div class="inv-wrap">
+      <div>
+        <div id="inv-grid" class="grid"></div>
+        <p class="muted small">First row = hotbar (keys 1–6). Click an item, then click another slot to swap.</p>
+      </div>
+      <div id="inv-detail" class="detail">
+        <div id="inv-d-icon" class="d-icon"></div>
+        <div id="inv-d-name" class="d-name">Select an item</div>
+        <div id="inv-d-desc" class="d-desc"></div>
+        <div class="d-btns">
+          <button id="inv-use" class="btn small primary">Use</button>
+          <button id="inv-drop1" class="btn small">Discard 1</button>
+          <button id="inv-dropall" class="btn small danger">Discard all</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CRAFTING ============ -->
+<div id="panel-craft" class="screen hidden">
+  <div class="panel">
+    <div class="panel-head"><h2>🛠️ Crafting</h2><button class="x" data-close="1">✕</button></div>
+    <div id="craft-tabs" class="tabs"></div>
+    <div id="craft-list" class="craft-list"></div>
+  </div>
+</div>
+
+<!-- ============ CHEST ============ -->
+<div id="panel-chest" class="screen hidden">
+  <div class="panel">
+    <div class="panel-head"><h2 id="chest-title">🧰 Storage Chest</h2><button class="x" data-close="1">✕</button></div>
+    <div class="chest-wrap">
+      <div><h3>Chest</h3><div id="chest-grid" class="grid"></div></div>
+      <div><h3>Backpack</h3><div id="chest-inv-grid" class="grid"></div></div>
+    </div>
+    <div class="btn-row">
+      <button id="chest-mode" class="btn small">Move: whole stack</button>
+      <span class="muted small">Tap an item to move it between chest and backpack.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DEATH ============ -->
+<div id="menu-death" class="screen hidden">
+  <div class="menu-card">
+    <h2 class="red">You Died</h2>
+    <p id="death-cause" class="tag"></p>
+    <p id="death-stats" class="muted"></p>
+    <button id="d-respawn" class="btn primary">↻ Wake up on the beach</button>
+    <button id="d-main" class="btn">⌂ Main Menu</button>
+  </div>
+</div>
+
+<!-- Three.js (CDN with fallback) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
+<script src="script.js"></script>
+</body>
+</html>
